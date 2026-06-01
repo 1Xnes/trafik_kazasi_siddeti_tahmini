@@ -458,6 +458,33 @@ def make_presets(feature_order: List[str], category_options: Dict[str, List[str]
             Weather_conditions="Raining and Windy",
             Road_surface_conditions="Wet or damp",
         ),
+
+        "Çok ağır / ölümcül risk denemesi": with_values(
+            Day_of_week="Sunday",
+            Hour=2,
+            Time_period="Gece",
+            Age_band_of_driver="18-30",
+            Driving_experience="Below 1yr",
+            Type_of_vehicle="Automobile",
+            Defect_of_vehicle="No defect",
+            Area_accident_occured="Other",
+            Lanes_or_Medians="Undivided Two way",
+            Road_allignment="Tangent road with flat terrain",
+            Types_of_Junction="No junction",
+            Road_surface_type="Asphalt roads",
+            Road_surface_conditions="Wet or damp",
+            Light_conditions="Darkness - no lighting",
+            Weather_conditions="Raining and Windy",
+            Type_of_collision="Rollover",
+            Number_of_vehicles_involved=8,
+            Number_of_casualties=8,
+            Vehicle_movement="Overtaking",
+            Casualty_class="Passenger",
+            Sex_of_casualty="Male",
+            Age_band_of_casualty="18-30",
+            Pedestrian_movement="Not a Pedestrian",
+            Cause_of_accident="Driving at high speed",
+        ),
     }
 
 
@@ -485,17 +512,20 @@ def predict_record(model, label_encoder, record: Dict[str, object], feature_orde
 
 
 def probability_html(proba_map: Dict[str, float]) -> str:
+    """Sınıf olasılık barlarını üretir.
+
+    HTML'i tek satırlı parçalardan kuruyoruz; aksi halde Streamlit/Markdown
+    bazı iç blokları kod bloğu gibi gösterebiliyor.
+    """
     rows = []
     for cls, p in sorted(proba_map.items(), key=lambda x: x[1], reverse=True):
         percent = 0 if pd.isna(p) else round(p * 100, 1)
         tr = CLASS_LABELS_TR.get(cls, cls)
         rows.append(
-            f"""
-            <div class="prob-row">
-                <div class="prob-head"><span>{tr}</span><span>{percent}%</span></div>
-                <div class="prob-shell"><div class="prob-fill" style="width:{percent}%;"></div></div>
-            </div>
-            """
+            '<div class="prob-row">'
+            f'<div class="prob-head"><span>{tr}</span><span>{percent}%</span></div>'
+            f'<div class="prob-shell"><div class="prob-fill" style="width:{percent}%;"></div></div>'
+            '</div>'
         )
     return "".join(rows)
 
