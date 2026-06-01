@@ -521,11 +521,20 @@ def render_prediction_card(pred_label: str, proba_map: Dict[str, float]):
     )
 
 
+def clean_display_df(df: pd.DataFrame) -> pd.DataFrame:
+    """Streamlit Cloud/Arrow uyumu için karışık tipli object kolonları metne çevirir."""
+    out = df.copy()
+    for col in out.columns:
+        if out[col].dtype == "object":
+            out[col] = out[col].map(lambda x: "-" if pd.isna(x) else str(x))
+    return out
+
+
 def render_input_table(record: Dict[str, object], feature_order: List[str]):
     rows = []
     for col in feature_order:
         rows.append({"Değişken": FEATURE_LABELS.get(col, col), "Kolon": col, "Değer": record.get(col)})
-    st.dataframe(pd.DataFrame(rows), use_container_width=True, hide_index=True)
+    st.dataframe(clean_display_df(pd.DataFrame(rows)), use_container_width=True, hide_index=True)
 
 
 def render_record_form(
@@ -636,7 +645,7 @@ with tab_preset:
         summary = pd.DataFrame(
             [{"Değişken": FEATURE_LABELS.get(c, c), "Değer": selected_record.get(c)} for c in summary_cols]
         )
-        st.dataframe(summary, use_container_width=True, hide_index=True)
+        st.dataframe(clean_display_df(summary), use_container_width=True, hide_index=True)
         run_preset = st.button("Bu senaryoyu tahmin et", type="primary", use_container_width=True)
 
     with right:
@@ -693,6 +702,6 @@ with tab_info:
     schema_df = pd.DataFrame(
         [{"Kolon": col, "Açıklama": FEATURE_LABELS.get(col, col), "Tip": "Sayısal" if col in numeric_cols else "Kategorik"} for col in feature_order]
     )
-    st.dataframe(schema_df, use_container_width=True, hide_index=True)
+    st.dataframe(clean_display_df(schema_df), use_container_width=True, hide_index=True)
 
 st.markdown('<p class="footer-note">Hazırlayan: Enes Ayhan Benli · Veri Analizine Giriş Dersi Dönem Sonu Projesi</p>', unsafe_allow_html=True)
